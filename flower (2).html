@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Flower</title>
+<style>
+:root{color-scheme:dark;--bg:#09090c;--panel:#111116;--panel2:#17171e;--line:rgba(255,255,255,.09);--text:#f5f4f8;--muted:#9996a4;--accent:#b69cff;--accent2:#8c6be8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#211a34 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid var(--line);background:rgba(12,12,17,.82);backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.2em}.mark{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--accent);color:#171020;font-size:17px;letter-spacing:0}.status{color:var(--muted);font-size:12px}
+main{max-width:1120px;margin:auto;padding:55px 28px 70px}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.19em;font-size:11px;font-weight:750}h1{font-size:clamp(34px,5vw,48px);letter-spacing:-.055em;margin:8px 0 5px}.intro{margin:0;color:var(--muted)}.section-head{display:flex;align-items:end;justify-content:space-between;margin:38px 0 16px}.section-head h2{margin:0;font-size:16px}.section-head span{font-size:12px;color:var(--muted)}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.app-card{min-height:190px;padding:20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));text-align:left;color:var(--text);transition:.18s ease;display:flex;flex-direction:column;align-items:flex-start}
+.app-card:hover{transform:translateY(-3px);border-color:rgba(182,156,255,.48);background:linear-gradient(145deg,rgba(182,156,255,.11),rgba(255,255,255,.02))}
+.app-icon{width:45px;height:45px;border-radius:13px;background:#211b30;border:1px solid rgba(182,156,255,.2);display:grid;place-items:center;font-size:22px;margin-bottom:18px}
+.app-card h3{font-size:16px;margin:0 0 4px}.app-card p{margin:0;color:var(--muted);font-size:12px}.launch{margin-top:auto;padding-top:15px;color:var(--accent);font-size:12px;font-weight:700}
+.panel{display:none;margin-top:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}.panel.active{display:block}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid var(--line)}.panel-head h2{font-size:15px;margin:0}.close{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:6px 10px}
+.panel-body{padding:20px}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{width:100%;background:#0b0b10;border:1px solid var(--line);border-radius:9px;padding:11px 13px;color:var(--text);outline:none}.field:focus{border-color:var(--accent)}.action{border:0;border-radius:9px;background:var(--accent);color:#171020;padding:10px 15px;font-weight:750}.action.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.hint{font-size:12px;color:var(--muted);margin:9px 0 0}
+audio{width:100%;margin-top:17px}.track-name{font-weight:650;margin-top:12px}.youtube-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:11px;background:#050507;margin-top:16px}.chat{height:300px;overflow:auto;background:#0b0b10;border:1px solid var(--line);border-radius:11px;padding:14px;margin:15px 0;display:flex;flex-direction:column;gap:10px}.bubble{max-width:88%;padding:10px 12px;border-radius:11px;background:#1a1a23;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;background:#302548}.bubble.assistant{align-self:flex-start}.chat-controls{display:grid;grid-template-columns:1fr auto;gap:9px}.small-label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}.empty-note{padding:24px;text-align:center;border:1px dashed var(--line);border-radius:11px;color:var(--muted)}
+
+.short-preview img{object-fit:cover}.short-preview:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.shorts-feed{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:18px;max-height:72vh;overflow-y:auto;scroll-snap-type:y mandatory;padding:4px 6px 18px}
+.short-card{width:min(100%,390px);min-height:570px;scroll-snap-align:start;border:1px solid var(--line);border-radius:15px;background:#050507;overflow:hidden;display:flex;flex-direction:column}
+.short-player{width:100%;aspect-ratio:9/16;max-height:68vh;border:0;background:#000}
+.short-meta{padding:12px 14px;background:var(--panel)}
+.short-meta strong{display:block;font-size:13px;line-height:1.4;margin-bottom:5px}
+.short-meta a{color:var(--accent);font-size:12px;text-decoration:none}
+.short-meta a:hover{text-decoration:underline}
+@media(max-width:520px){.short-card{min-height:0}.short-player{max-height:62vh}.short-preview img{object-fit:cover}.short-preview:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.shorts-feed{max-height:70vh}}
+footer{max-width:1120px;margin:auto;padding:0 28px 28px;color:#696674;font-size:11px}
+@media(max-width:760px){.apps{grid-template-columns:1fr 1fr}.settings{grid-template-columns:1fr}}
+@media(max-width:520px){.topbar{padding:0 17px}.status{display:none}main{padding:39px 17px 55px}.apps{grid-template-columns:1fr}.app-card{min-height:160px}footer{padding:0 17px 24px}.panel-body{padding:15px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="mark">✿</span><span>FLOWER</span></div><span class="status">Your personal app space</span></header>
+<main>
+  <div class="eyebrow">Your space</div>
+  <h1>Welcome to Flower.</h1>
+  <p class="intro">Your apps, all in one place.</p>
+  <div class="section-head"><h2>Apps</h2><span>4 apps available</span></div>
+  <section class="apps">
+    <button class="app-card" data-open="music"><span class="app-icon">♫</span><h3>Music</h3><p>Play audio files from your device.</p><span class="launch">Open app ↗</span></button>
+    <button class="app-card" data-open="ai"><span class="app-icon">✧</span><h3>AI Assistant</h3><p>Chat with an AI model running on your PC.</p><span class="launch">Open app ↗</span></button>
+    <button class="app-card" data-open="youtube"><span class="app-icon">▶</span><h3>YouTube</h3><p>Watch YouTube videos in an embedded player.</p><span class="launch">Open app ↗</span></button>
+    <button class="app-card" data-open="microsoft"><span class="app-icon">▦</span><h3>Apps</h3><p>Unlock special apps with a passcode</p><span class="launch">Unlock app ↗</span></button>
+  </section>
+
+  <section class="panel" id="music">
+    <div class="panel-head"><h2>♫ Music player</h2><button class="close" data-close>Close</button></div>
+    <div class="panel-body">
+      <p class="muted">Choose music files stored on your device. They play locally in this page and are not uploaded.</p>
+      <div class="row"><input class="field" style="max-width:440px" id="audioFiles" type="file" accept="audio/*" multiple></div>
+      <div id="musicEmpty" class="empty-note" style="margin-top:14px">Choose an audio file to get started.</div>
+      <div id="musicPlayer" hidden><div class="track-name" id="trackName">No track selected</div><audio id="audio" controls></audio><div class="row" style="margin-top:10px"><button class="action secondary" id="prevTrack">Previous</button><button class="action secondary" id="nextTrack">Next</button><span class="muted" id="trackCount"></span></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="ai">
+    <div class="panel-head"><h2>✧ Local AI assistant</h2><button class="close" data-close>Close</button></div>
+    <div class="panel-body">
+      <p class="muted">This connects to <b>Ollama</b> running on your own PC. Nothing is hosted by this page; you need to install and start a local model first.</p>
+      <div class="settings">
+        <label><span class="small-label">Ollama address</span><input class="field" id="ollamaUrl" value="http://localhost:11434"></label>
+        <label><span class="small-label">Model name</span><input class="field" id="ollamaModel" value="llama3.2" placeholder="e.g. llama3.2"></label>
+      </div>
+      <div class="hint">Example setup on your PC: install Ollama, then run <code>ollama run llama3.2</code>. If this page is opened from another device or hosted online, use your PC's reachable address and configure Ollama's network/CORS access carefully.</div>
+      <div class="chat" id="chat"><div class="bubble assistant">Hi! Connect me to your local Ollama model and ask me something.</div></div>
+      <div class="chat-controls"><input class="field" id="prompt" placeholder="Message your local AI…" autocomplete="off"><button class="action" id="sendPrompt">Send</button></div>
+      <p class="hint" id="aiStatus">Not connected yet.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="microsoft">
+    <div class="panel-head"><h2>▦ Special Apps</h2><button class="close" data-close>Close</button></div>
+    <div class="panel-body">
+      <p class="muted">Enter the passcode to unlock special apps.</p>
+      <div class="row">
+        <input class="field" style="max-width:360px" id="storePassword" type="password" placeholder="Enter password" autocomplete="off" aria-label="Special apps passcode">
+        <button class="action" id="unlockStore">Unlock</button>
+      </div>
+      <p class="hint" id="storeStatus" aria-live="polite">This link is locked.</p>
+      <a id="storeLink" href="https://apps.microsoft.com/" target="_blank" rel="noopener noreferrer" hidden style="display:none;color:var(--accent);font-weight:700;margin-top:12px">Continue ↗</a>
+    </div>
+  </section>
+
+  <section class="panel" id="youtube">
+    <div class="panel-head"><h2>▶ Shorts</h2><button class="close" data-close>Close</button></div>
+    <div class="panel-body">
+      <p class="muted">Search a topic and browse a vertical Shorts-style feed. Add a YouTube Data API key to fetch real search results.</p>
+      <div class="settings">
+        <label><span class="small-label">YouTube Data API v3 key</span><input class="field" id="youtubeApiKey" type="password" placeholder="Paste your API key"></label>
+        <label><span class="small-label">Search topic</span><input class="field" id="shortsQuery" placeholder="e.g. funny cats, gaming, edits"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="action" id="searchShorts">Search Shorts</button>
+        <span class="hint" id="shortsStatus" aria-live="polite">Search results are filtered to videos up to 3 minutes; YouTube does not expose a definitive Shorts-only flag in its public search API.</span>
+      </div>
+      <div id="shortsFeed" class="shorts-feed" aria-live="polite">
+        <div class="empty-note">Search for a topic to load Shorts here.</div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button class="action secondary" id="moreShorts" disabled>Load more Shorts ↓</button>
+      </div>
+      <p class="hint">Tip: Use the up/down arrow keys or the Load more button to move through results. YouTube may prevent some videos from being embedded.</p>
+    </div>
+  </section>
+</main>
+<footer>FLOWER · YOUR PERSONAL APP SPACE</footer>
+<script>
+const panels=[...document.querySelectorAll('.panel')];
+document.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click',()=>{panels.forEach(p=>p.classList.remove('active'));document.getElementById(btn.dataset.open).classList.add('active');document.getElementById(btn.dataset.open).scrollIntoView({behavior:'smooth',block:'start'});}));
+document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('.panel').classList.remove('active')));
+
+// Password gate for the Microsoft Store link (a casual on-page lock only).
+const storePasswordInput = document.getElementById('storePassword');
+const storeStatus = document.getElementById('storeStatus');
+const storeLink = document.getElementById('storeLink');
+function unlockStore() {
+  if (storePasswordInput.value === 'AdJkGG') {
+    storeStatus.textContent = 'Unlocked. You can now continue.';
+    storeLink.hidden = false;
+    storeLink.style.display = 'inline-block';
+  } else {
+    storeStatus.textContent = 'Incorrect password. Try again.';
+    storeLink.hidden = true;
+    storeLink.style.display = 'none';
+  }
+}
+document.getElementById('unlockStore').addEventListener('click', unlockStore);
+storePasswordInput.addEventListener('keydown', event => { if (event.key === 'Enter') unlockStore(); });
+
+// Local music player
+let tracks=[],trackIndex=0,objectUrls=[];
+const audioFiles=document.getElementById('audioFiles'),audio=document.getElementById('audio');
+function playTrack(i){if(!tracks.length)return;trackIndex=(i+tracks.length)%tracks.length;audio.src=objectUrls[trackIndex];document.getElementById('trackName').textContent=tracks[trackIndex].name;document.getElementById('trackCount').textContent=`${trackIndex+1} of ${tracks.length}`;document.getElementById('musicEmpty').hidden=true;document.getElementById('musicPlayer').hidden=false;audio.play().catch(()=>{});}
+audioFiles.addEventListener('change',()=>{objectUrls.forEach(URL.revokeObjectURL);tracks=[...audioFiles.files];objectUrls=tracks.map(URL.createObjectURL);if(tracks.length)playTrack(0);});
+document.getElementById('prevTrack').addEventListener('click',()=>playTrack(trackIndex-1));
+document.getElementById('nextTrack').addEventListener('click',()=>playTrack(trackIndex+1));
+audio.addEventListener('ended',()=>{if(trackIndex<tracks.length-1)playTrack(trackIndex+1);});
+
+// The old single-video YouTube handler was removed; Shorts search is handled below.
+
+// Local Ollama chat
+const chat=document.getElementById('chat'),status=document.getElementById('aiStatus');
+function addBubble(text,who){const b=document.createElement('div');b.className='bubble '+who;b.textContent=text;chat.appendChild(b);chat.scrollTop=chat.scrollHeight;return b;}
+async function sendToAI(){const prompt=document.getElementById('prompt'),message=prompt.value.trim();if(!message)return;const base=document.getElementById('ollamaUrl').value.trim().replace(/\/+$/,'');const model=document.getElementById('ollamaModel').value.trim();if(!base||!model){status.textContent='Enter the Ollama address and model name.';return;}addBubble(message,'user');prompt.value='';const reply=addBubble('Thinking…','assistant');status.textContent='Connecting to your PC…';document.getElementById('sendPrompt').disabled=true;try{const res=await fetch(base+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'user',content:message}],stream:false})});if(!res.ok)throw new Error('Ollama returned HTTP '+res.status);const data=await res.json();reply.textContent=data.message?.content||'The model returned an empty response.';status.textContent='Connected to '+model+'.';}catch(err){reply.textContent='I could not reach Ollama. Check that Ollama is running, the address and model are correct, and browser access is allowed. Details: '+err.message;status.textContent='Connection failed.';}finally{document.getElementById('sendPrompt').disabled=false;chat.scrollTop=chat.scrollHeight;}}
+document.getElementById('sendPrompt').addEventListener('click',sendToAI);
+document.getElementById('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')sendToAI();});
+
+// YouTube Shorts search feed (YouTube Data API v3)
+let shortsNextPageToken = '';
+let shortsQueryCurrent = '';
+let shortsBusy = false;
+const shortsFeed = document.getElementById('shortsFeed');
+const shortsStatus = document.getElementById('shortsStatus');
+const moreShortsButton = document.getElementById('moreShorts');
+
+function isoDurationSeconds(value) {
+  const match = (value || '').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if (!match) return Infinity;
+  return (Number(match[1] || 0) * 3600) + (Number(match[2] || 0) * 60) + Number(match[3] || 0);
+}
+
+function appendShortCard(video) {
+  const id = video.id;
+  const title = video.snippet?.title || 'YouTube Short';
+  const thumbnail = video.snippet?.thumbnails?.high?.url ||
+                    video.snippet?.thumbnails?.medium?.url ||
+                    video.snippet?.thumbnails?.default?.url || '';
+  const card = document.createElement('article');
+  card.className = 'short-card';
+
+  const preview = document.createElement('button');
+  preview.type = 'button';
+  preview.className = 'short-preview';
+  preview.setAttribute('aria-label', 'Play ' + title);
+  preview.style.cssText = 'position:relative;display:block;width:100%;padding:0;border:0;background:#000;cursor:pointer;aspect-ratio:9/16;max-height:68vh;overflow:hidden;color:white;';
+  if (thumbnail) {
+    const img = document.createElement('img');
+    img.src = thumbnail;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+    preview.append(img);
+  } else {
+    preview.textContent = '▶ Play video';
+  }
+  const play = document.createElement('span');
+  play.textContent = '▶';
+  play.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#000a;color:white;font-size:24px;border:1px solid #ffffff80;';
+  preview.append(play);
+
+  preview.addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.className = 'short-player';
+    frame.title = title;
+    frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?playsinline=1&rel=0';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen = true;
+    frame.style.cssText = 'width:100%;aspect-ratio:9/16;max-height:68vh;border:0;background:#000;';
+    preview.replaceWith(frame);
+  });
+
+  const meta = document.createElement('div');
+  meta.className = 'short-meta';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const link = document.createElement('a');
+  link.href = 'https://www.youtube.com/shorts/' + encodeURIComponent(id);
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'Open on YouTube ↗';
+  meta.append(heading, link);
+  card.append(preview, meta);
+  shortsFeed.append(card);
+}
+
+async function searchShorts(loadMore = false) {
+  if (shortsBusy) return;
+  const key = document.getElementById('youtubeApiKey').value.trim();
+  const query = document.getElementById('shortsQuery').value.trim();
+  if (!key) { shortsStatus.textContent = 'Add your YouTube Data API v3 key first.'; return; }
+  if (!query) { shortsStatus.textContent = 'Type a topic to search.'; return; }
+
+  if (!loadMore) {
+    shortsQueryCurrent = query;
+    shortsNextPageToken = '';
+    shortsFeed.innerHTML = '';
+  } else if (query !== shortsQueryCurrent) {
+    shortsStatus.textContent = 'Search again to start a new topic.';
+    return;
+  }
+
+  shortsBusy = true;
+  moreShortsButton.disabled = true;
+  shortsStatus.textContent = 'Searching YouTube…';
+
+  try {
+    const params = new URLSearchParams({
+      part: 'snippet',
+      q: query + ' #shorts',
+      type: 'video',
+      videoDuration: 'short',
+      maxResults: '50',
+      key
+    });
+    if (loadMore && shortsNextPageToken) params.set('pageToken', shortsNextPageToken);
+
+    const searchResponse = await fetch('https://www.googleapis.com/youtube/v3/search?' + params);
+    const searchData = await searchResponse.json();
+    if (!searchResponse.ok) {
+      const reason = searchData.error?.errors?.[0]?.reason;
+      throw new Error((reason ? reason + ': ' : '') + (searchData.error?.message || 'YouTube search failed.'));
+    }
+
+    const ids = (searchData.items || []).map(item => item.id?.videoId).filter(Boolean);
+    if (ids.length) {
+      const detailParams = new URLSearchParams({
+        part: 'snippet,contentDetails,status',
+        id: ids.join(','),
+        key
+      });
+      const detailResponse = await fetch('https://www.googleapis.com/youtube/v3/videos?' + detailParams);
+      const detailData = await detailResponse.json();
+      if (!detailResponse.ok) {
+        const reason = detailData.error?.errors?.[0]?.reason;
+        throw new Error((reason ? reason + ': ' : '') + (detailData.error?.message || 'Could not load video details.'));
+      }
+
+      const candidates = (detailData.items || []).filter(video =>
+        isoDurationSeconds(video.contentDetails?.duration) <= 180
+      );
+      // Prefer videos that allow embedding, while still showing a YouTube link
+      // for videos that can only be watched on YouTube.
+      candidates.sort((a, b) => Number(b.status?.embeddable === true) - Number(a.status?.embeddable === true));
+      candidates.forEach(appendShortCard);
+
+      const total = shortsFeed.querySelectorAll('.short-card').length;
+      if (candidates.length) {
+        shortsStatus.textContent = `Showing ${total} results for “${query}”. Tap a thumbnail to play.`;
+      } else if (!loadMore && !total) {
+        shortsFeed.innerHTML = '<div class="empty-note">No short videos found. Try a different topic, such as “gaming #shorts”.</div>';
+        shortsStatus.textContent = 'No matching short videos found.';
+      }
+    } else if (!loadMore && !shortsFeed.querySelector('.short-card')) {
+      shortsFeed.innerHTML = '<div class="empty-note">No results found. Try another topic.</div>';
+      shortsStatus.textContent = 'No matching videos found.';
+    }
+
+    shortsNextPageToken = searchData.nextPageToken || '';
+    moreShortsButton.disabled = !shortsNextPageToken;
+    if (loadMore && !ids.length) shortsStatus.textContent = 'No more results available.';
+  } catch (error) {
+    shortsStatus.textContent = 'YouTube error: ' + error.message + ' Check that the API is enabled, your key is valid, and its restrictions allow this page.';
+  } finally {
+    shortsBusy = false;
+  }
+}
+
+document.getElementById('searchShorts').addEventListener('click', () => searchShorts(false));
+document.getElementById('shortsQuery').addEventListener('keydown', event => {
+  if (event.key === 'Enter') searchShorts(false);
+});
+moreShortsButton.addEventListener('click', () => searchShorts(true));
+
+</script>
+</body>
+</html>
